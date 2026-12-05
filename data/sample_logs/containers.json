@@ -1,0 +1,5 @@
+[
+    { "name": "nginx", "status": "restarting", "restarts": 14, "exit_code": 1, "oom_killed": false, "memory_limit": "256m" },
+    { "name": "api", "status": "restarting", "restarts": 5, "exit_code": 137, "oom_killed": true, "memory_limit": "512m" },
+    { "name": "db", "status": "exited", "restarts": 0, "exit_code": 1, "oom_killed": false, "memory_limit": "1g" }
+]
