@@ -20,6 +20,7 @@ SERVER = StdioServerParameters(
     command=sys.executable,
     args=["-m", "src.mcp_server.server"],
     cwd=str(ROOT),
+    env=dict(os.environ),
 )
 
 SYSTEM_PROMPT = """You are a DevOps incident assistant. Follow these steps in order:
