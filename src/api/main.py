@@ -4,7 +4,10 @@ from pydantic import BaseModel, Field
 
 from src.agent.agent import run_agent
 
-app = FastAPI(title="DevOps Incident Copilot")
+app = FastAPI(
+    title="DevOps Incident Copilot",
+    telemetry={"tracing": False, "metrics": False, "logs": False},
+)
 
 
 class Question(BaseModel):
