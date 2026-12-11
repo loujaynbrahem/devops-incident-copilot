@@ -1,0 +1,4 @@
+2026-12-05 08:55:10 LOG   checkpoint starting: time
+2026-12-05 08:58:31 ERROR could not write to file "base/16384/2619": No space left on device
+2026-12-05 08:58:31 PANIC could not write to WAL file: No space left on device
+2026-12-05 08:58:32 LOG   server process terminated by signal 6
