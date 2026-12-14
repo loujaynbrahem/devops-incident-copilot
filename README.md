@@ -1,6 +1,10 @@
 # DevOps Incident Copilot
 
-> An AI agent (RAG + MCP + local LLM) that diagnoses infrastructure incidents by reading logs, checking container status, and searching runbooks. It runs fully local, with no API key.
+![CI](https://github.com/loujaynbrahem/devops-incident-copilot/actions/workflows/ci.yml/badge.svg)
+![License](https://img.shields.io/badge/license-MIT-blue)
+![Python](https://img.shields.io/badge/python-3.12-blue)
+
+> An AI agent (RAG + MCP + local LLM) that diagnoses infrastructure incidents by checking container status, reading logs, and searching runbooks. It runs fully local, with no API key.
 
 ## Problem
 
@@ -10,19 +14,35 @@ When a service breaks, engineers lose time switching between logs, container sta
 
 ![architecture](docs/architecture.png)
 
-1. The agent receives a question and asks the LLM what to do next.
-2. The LLM requests tools exposed by an **MCP server**: `check_container_status`, `read_logs`, `search_runbook`.
+```mermaid
+sequenceDiagram
+    participant U as User
+    participant A as Agent
+    participant L as LLM (Ollama)
+    participant M as MCP server
+    U->>A: "My api keeps restarting"
+    loop up to 8 rounds
+        A->>L: conversation + tool list
+        L-->>A: tool request or final answer
+        A->>M: call the requested tool
+        M-->>A: tool result
+    end
+    A-->>U: diagnosis, fix, sources, tools used
+```
+
+1. The agent sends the question and the tool list to the LLM.
+2. The LLM asks for tools exposed by an **MCP server**: `check_container_status`, `read_logs`, `search_runbook`.
 3. `search_runbook` queries a **ChromaDB** vector store built from runbooks (chunked and embedded locally).
-4. A guardrail forces the agent to use all three tools before it can answer.
+4. A guardrail forces the agent to use all three tools before it may answer.
 5. The answer comes with the tools used and the runbook sources.
 
 ## MCP tools
 
 | Tool | What it does |
 |---|---|
-| `read_logs` | Last N lines of a service log (input validated, size capped) |
-| `check_container_status` | Status, exit code and OOM flag of a container |
-| `search_runbook` | Semantic search over the runbooks, with sources |
+| `read_logs` | Last N lines of a service log (service name checked against an allowlist, size capped) |
+| `check_container_status` | Status, exit code, restarts and OOM flag of a container |
+| `search_runbook` | Semantic search over the runbooks, returns passages with their source file |
 
 ## Quick start
 
@@ -38,6 +58,8 @@ docker compose up
 
 Open http://localhost:8000/ui for the web UI, or http://localhost:8000/docs for the API.
 
+Without Docker: create a Python 3.12 virtual environment, run `pip install -r requirements.txt`, copy `.env.example` to `.env`, run the ingestion, then `python -m uvicorn src.api.main:app --port 8000`.
+
 ## API
 
 ```bash
@@ -46,18 +68,31 @@ curl -X POST http://localhost:8000/ask \
   -d '{"question": "My api keeps restarting"}'
 ```
 
-## Tech stack
+The response contains the `answer` and the list of `tools_used`. A `GET /health` endpoint is available for health checks.
 
-Python, Ollama (llama3.2, nomic-embed-text), LangChain, ChromaDB, MCP (FastMCP), FastAPI, Gradio, Docker
+## Project structure
+
+```
+src/
+  ingestion/    load runbooks, chunk, embed, store in Chroma
+  rag/          standalone RAG chain with citations
+  mcp_server/   MCP server and its three tools
+  agent/        tool-calling loop and guardrail
+  api/          FastAPI app and Gradio UI
+data/
+  docs/         runbooks (one problem per file)
+  sample_logs/  simulated logs and container status
+tests/          unit tests, smoke tests, evaluation script
+docs/           architecture diagram, devlog, evaluation results
+```
 
 ## Limitations
 
-- Logs and container data are simulated for the demo.
+- A 3B model sometimes picks the wrong tools or misses the root cause, so a guardrail in code compensates.
 - The guardrail forces all three tools, even for off-topic questions.
-- Responses take 30-90 seconds without a GPU.
+- Each request starts a new MCP server process, which adds startup time.
+- Responses take 30-90 seconds on CPU.
 
+## License
 
-
-## Status
-
-Work in progress: evaluation results, CI, and a demo GIF are coming next.
+MIT
