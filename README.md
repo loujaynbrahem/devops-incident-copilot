@@ -14,6 +14,13 @@ When a service breaks, engineers lose time switching between logs, container sta
 
 ![architecture](docs/architecture.png)
 
+UI: the web page built by Gradio where the user types.
+FastAPI: the receptionist. It receives the question, checks it's valid and passes it on, a rejected request gets an automatic 422 error with a clear message, and the agent never starts.
+Agent: the manager. It decides what to do next, and it keeps going until it has an answer.
+LLM: the brain the agent asks for advice.
+RAG: the manual (runbooks, searched by meaning).
+MCP server: the toolbox, it connects the agent to 3 tools, and through them to the log files, containers.json, and the Chroma database. It's a standard plug, so any other AI app could use the same tools.
+
 ```mermaid
 sequenceDiagram
     participant U as User
