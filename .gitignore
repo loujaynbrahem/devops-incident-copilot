@@ -222,3 +222,5 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 chroma_db/
+
+!data/sample_logs/*.log

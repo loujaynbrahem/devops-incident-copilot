@@ -45,4 +45,9 @@ demo = gr.Interface(
     ],
 )
 
-app = gr.mount_gradio_app(app, demo, path="/ui")
+app = gr.mount_gradio_app(
+    app,
+    demo,
+    path="/ui",
+    theme=gr.themes.Default(primary_hue="blue"),
+)
